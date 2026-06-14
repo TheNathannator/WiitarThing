@@ -93,6 +93,7 @@ namespace NintrollerLib
             CALIB_Whammy_Max = 0;
 
             CALIB_Enable_TouchStrip = false;
+            CALIB_JoyCenterInitialized = false;
 
             oldTouchStripValue = GTR_TOUCH_STRIP_None;
 
@@ -122,6 +123,7 @@ namespace NintrollerLib
         }
 
         public bool CALIB_Enable_TouchStrip;
+        private bool CALIB_JoyCenterInitialized;
 
         public float CALIB_Tilt_Neutral;
         public float CALIB_Tilt_TiltedREEEE;
@@ -246,6 +248,15 @@ namespace NintrollerLib
                     // Joysticks
                     Joy.rawX = (byte)(data[offset] & 0x3F);
                     Joy.rawY = (byte)(data[offset + 1] & 0x03F);
+
+                    if (!CALIB_JoyCenterInitialized)
+                    {
+                        // Guitar stick neutral varies enough across hardware that the hardcoded
+                        // classic-controller center can register a false held direction.
+                        Joy.centerX = Joy.rawX;
+                        Joy.centerY = Joy.rawY;
+                        CALIB_JoyCenterInitialized = true;
+                    }
 
                     if (Joy.rawX > Joy.maxX)
                         Joy.maxX = Joy.rawX;
@@ -600,6 +611,7 @@ namespace NintrollerLib
 
 
             Joy.Calibrate(Calibrations.Defaults.GuitarDefault.Joy);
+            CALIB_JoyCenterInitialized = false;
 
             //SetCalibration(Calibrations.Defaults.ClassicControllerProDefault);
         }
@@ -661,6 +673,8 @@ namespace NintrollerLib
                             }
                         }
                     }
+
+                    CALIB_JoyCenterInitialized = true;
                 }
             }
         }
